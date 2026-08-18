@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Invizz Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:var(--text);transition:.25s}
+:root{--bg:#090711;--panel:#110d1c;--card:#171022;--border:#302245;--text:#fff;--muted:#aaa0bb;--purple:#8b5cf6;--purple2:#a855f7}
+body.light{--bg:#f5f1fb;--panel:#fff;--card:#fff;--border:#ddd0ef;--text:#17111f;--muted:#665b73}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav{max-width:1100px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:22px;font-weight:950}.logo span{color:var(--purple)}
+nav{display:flex;gap:7px;flex-wrap:wrap}button{font:inherit}nav button,.iconBtn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:9px 12px;border-radius:11px;cursor:pointer}
+main{max-width:1100px;margin:auto;padding:25px 18px 70px}.hero{padding:40px 22px;border:1px solid var(--border);border-radius:26px;background:radial-gradient(circle at 80% 20%,#8b5cf633,transparent 35%),linear-gradient(135deg,var(--panel),var(--bg))}
+.hero h1{font-size:clamp(38px,8vw,70px);margin:0 0 8px}.hero h1 span{color:var(--purple)}.hero p{color:var(--muted);max-width:650px;font-size:17px}.btn{background:linear-gradient(135deg,var(--purple),var(--purple2));border:0;color:#fff;padding:13px 18px;border-radius:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 25px #8b5cf633}.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;transition:.2s}.card:hover{transform:translateY(-3px);border-color:var(--purple)}
+.card.selected{
+  border-color:#c084fc;
+  box-shadow:0 0 8px #a855f7,0 0 22px #8b5cf688, inset 0 0 18px #8b5cf622;
+  transform:translateY(-4px);
+}
+.card.selected::after{
+  content:"PLAYING";
+  display:inline-block;
+  margin-top:10px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:#fff;
+  background:#8b5cf6;
+  box-shadow:0 0 12px #8b5cf6;
+}
+.leaderboard{
+  margin-top:30px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:18px;
+}
+.lbRow{
+  display:grid;
+  grid-template-columns:45px 1fr 110px;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--card);
+}
+.lbRow.top{
+  border-color:#a855f7;
+  box-shadow:0 0 15px #8b5cf655;
+}
+.lbName{font-weight:850}
+.lbScore{text-align:right;font-weight:900;color:#c084fc}
+.liveDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 9px #22c55e;margin-right:6px}
+.rankNum{font-size:20px;font-weight:900}
+.icon{font-size:42px}.card h3{margin:10px 0 4px}.muted{color:var(--muted);font-size:14px}.play{margin-top:15px;width:100%}
+#gamePanel{display:none;margin-top:25px;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:18px}.gameHead{display:flex;justify-content:space-between;align-items:center}.close{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;cursor:pointer}.gamebox{max-width:520px;margin:20px auto;text-align:center}canvas{background:#07050b;border:1px solid var(--border);border-radius:14px;max-width:100%}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.stat{background:var(--card);border:1px solid var(--border);padding:10px 13px;border-radius:12px;color:var(--text)}
+.modal{display:none;position:fixed;inset:0;z-index:30;background:#0009;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.auth{width:min(420px,100%);background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:0 20px 70px #0008}.auth h2{margin-top:0}.tabs{display:flex;gap:8px;margin-bottom:18px}.tabs button{flex:1;padding:10px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;cursor:pointer}.tabs .active{background:var(--purple);border-color:var(--purple);color:white}.input{width:100%;padding:12px;margin:7px 0;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);outline:none}.google{width:100%;padding:12px;border:1px solid var(--border);border-radius:11px;background:white;color:#222;font-weight:800;cursor:pointer;margin-top:10px}.divider{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:14px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--border);flex:1}.closeModal{float:right;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}.profile{display:none;align-items:center;gap:8px}.avatar{width:34px;height:34px;border-radius:50%;background:var(--purple);display:grid;place-items:center;font-weight:900}
+.settings{display:none;position:absolute;right:18px;top:65px;width:230px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 15px 40px #0006}.settings.show{display:block}.settingRow{display:flex;justify-content:space-between;align-items:center;margin:10px 0}.select{background:var(--card);color:var(--text);border:1px solid var(--border);padding:7px;border-radius:8px}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:650px){nav button:nth-child(-n+3){display:none}.hero{padding:30px 17px}.profile span{display:none}}
+</style>
+</head>
+<body>
+
+<header><div class="nav">
+<div class="logo">INVIZZ<span> ARCADE</span> 🎮</div>
+<nav>
+<button onclick="showHome()">Home</button><button onclick="scrollGames()">Games</button><button onclick="showLeaderboard()">🏆 Rank</button>
+<button onclick="toggleSettings()">⚙️</button>
+<button id="authBtn" class="btn" onclick="openAuth('login')">Login</button>
+<div id="profile" class="profile"><div class="avatar" id="avatar">I</div><span id="userName"></span></div>
+</nav>
+<div id="settings" class="settings">
+<b>Appearance</b>
+<div class="settingRow"><span>Theme</span><select id="themeSelect" class="select" onchange="changeTheme(this.value)"><option value="purple-dark">Purple Dark</option><option value="purple-light">Purple Light</option></select></div>
+<div class="settingRow"><span>Accent</span><span style="color:#8b5cf6">● Purple</span></div>
+<div class="settingRow"><span>Sound</span><button class="iconBtn" onclick="toggleSound()" id="soundBtn">🔊</button></div>
+</div>
+</div></header>
+
+<main>
+<section class="hero"><h1>Play. <span>Compete.</span> Repeat.</h1><p>Welcome to Invizz Arcade — a purple gaming hub packed with quick mini-games. Create your account and keep your arcade progress.</p><button class="btn" onclick="scrollGames()">🎮 Start Playing</button><div class="stats"><div class="stat">🎮 5 Games</div><div class="stat">🔥 Daily Challenge</div><div class="stat">📱 Mobile Ready</div><div class="stat">👤 Accounts</div></div></section>
+
+<section id="games"><div class="section-title"><h2>🎮 Popular Games</h2><span class="muted">Choose your game</span></div><div class="grid">
+<div class="card"><div class="icon">🐍</div><h3>Snake</h3><div class="muted">Arcade • Easy</div><button class="btn play" onclick="openGame('snake')">PLAY</button></div>
+<div class="card"><div class="icon">❌⭕</div><h3>Tic-Tac-Toe</h3><div class="muted">Puzzle • 2 Player</div><button class="btn play" onclick="openGame('ttt')">PLAY</button></div>
+<div class="card"><div class="icon">🧠</div><h3>Memory Match</h3><div class="muted">Puzzle • Medium</div><button class="btn play" onclick="openGame('memory')">PLAY</button></div>
+<div class="card"><div class="icon">⚡</div><h3>Reaction Test</h3><div class="muted">Quick • Fast</div><button class="btn play" onclick="openGame('reaction')">PLAY</button></div>
+<div class="card"><div class="icon">🧱</div><h3>Brick Breaker</h3><div class="muted">Arcade • Medium</div><button class="btn play" onclick="openGame('brick')">PLAY</button></div>
+</div></section>
+
+
+<section class="leaderboard" id="leaderboard">
+  <div class="section-title">
+    <h2>🏆 Live Leaderboard</h2>
+    <span class="muted"><span class="liveDot"></span>Live on this device</span>
+  </div>
+  <div id="leaderboardList"></div>
+  <p class="muted">Scores update instantly between open tabs on the same device. A true global online leaderboard needs a database/backend.</p>
+</section>
+<section id="gamePanel"><div class="gameHead"><h2 id="gameTitle"></h2><button class="close" onclick="closeGame()">✕ Close</button></div><div id="gameBox" class="gamebox"></div></section>
+<footer>© 2026 Invizz Arcade • Purple Edition 💜🎮</footer>
+</main>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal" onclick="if(event.target===this)closeAuth()"><div class="auth">
+<button class="closeModal" onclick="closeAuth()">×</button>
+<h2 id="authTitle">Welcome back 👋</h2>
+<div class="tabs"><button id="loginTab" class="active" onclick="setAuthMode('login')">Login</button><button id="signupTab" onclick="setAuthMode('signup')">Sign Up</button></div>
+<div id="nameWrap" style="display:none"><input id="nameInput" class="input" placeholder="Username"></div>
+<input id="emailInput" class="input" type="email" placeholder="Email">
+<input id="passwordInput" class="input" type="password" placeholder="Password">
+<button class="btn" style="width:100%;margin-top:8px" onclick="submitAuth()">Continue</button>
+<div class="divider">OR</div>
+<button class="google" onclick="googleSignIn()">🇬 Sign in with Google</button>
+<p class="muted" id="authNote">Demo authentication stores your account locally on this device.</p>
+</div></div>
+
+<script>
+let authMode='login', soundOn=true, snakeTimer, brickTimer;
+const $=id=>document.getElementById(id);
+
+function scrollGames(){$('games').scrollIntoView({behavior:'smooth'})}
+function showHome(){scrollTo({top:0,behavior:'smooth'})}
+function toggleSettings(){$('settings').classList.toggle('show')}
+function changeTheme(v){document.body.classList.toggle('light',v==='purple-light');localStorage.setItem('theme',v)}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇'}
+function openAuth(mode='login'){setAuthMode(mode);$('authModal').classList.add('show')}
+function closeAuth(){$('authModal').classList.remove('show')}
+function setAuthMode(mode){
+ authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');
+ $('nameWrap').style.display=mode==='signup'?'block':'none';$('authTitle').textContent=mode==='login'?'Welcome back 👋':'Create your Arcade account 🚀';
+}
+function submitAuth(){
+ const email=$('emailInput').value.trim(),pass=$('passwordInput').value;
+ if(!email||!pass||(authMode==='signup'&&!$('nameInput').value.trim())){alert('Please fill all required fields.');return}
+ const user=authMode==='signup'?$('nameInput').value.trim():email.split('@')[0];
+ localStorage.setItem('invizzUser',JSON.stringify({name:user,email}));
+ applyUser({name:user,email});closeAuth();alert(authMode==='signup'?'Account created! 🎉':'Login successful! 👋');
+}
+function googleSignIn(){
+ // Real Google OAuth needs a backend/Google Cloud OAuth client ID.
+ // This button is a frontend demo until OAuth credentials are connected.
+ const user={name:'Google Player',email:'google-user@invizz.example'};
+ localStorage.setItem('invizzUser',JSON.stringify(user));applyUser(user);closeAuth();alert('Google sign-in demo completed. Connect OAuth credentials for real Google authentication.');
+}
+function applyUser(user){$('authBtn').style.display='none';$('profile').style.display='flex';$('userName').textContent=user.name;$('avatar').textContent=user.name[0].toUpperCase();renderLeaderboard()}
+function loadUser(){const u=JSON.parse(localStorage.getItem('invizzUser')||'null');if(u)applyUser(u);const t=localStorage.getItem('theme')||'purple-dark';$('themeSelect').value=t;changeTheme(t)}
+loadUser();
+
+const panel=$('gamePanel'),box=$('gameBox'),title=$('gameTitle');
+function openGame(g){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected'));
+  const names={snake:'Snake',ttt:'Tic-Tac-Toe',memory:'Memory Match',reaction:'Reaction Test',brick:'Brick Breaker'};
+  [...document.querySelectorAll('.card')].find(c=>c.querySelector('h3')?.textContent===names[g])?.classList.add('selected');
+  panel.style.display='block';
+  panel.scrollIntoView({behavior:'smooth'});
+  ({snake,ttt,memory,reaction,brick}[g])();
+}
+function closeGame(){panel.style.display='none';box.innerHTML='';clearInterval(snakeTimer);clearInterval(brickTimer)}
+
+function ttt(){
+ title.textContent='❌⭕ Tic-Tac-Toe';box.innerHTML='<div id="tttStatus">X\\'s turn</div><div class="ttt" id="tttGrid"></div><br><button class="btn" onclick="ttt()">Restart</button>';
+ let a=Array(9).fill(''),turn='X',grid=$('tttGrid'),st=$('tttStatus');
+ a.forEach((_,i)=>{let b=document.createElement('button');b.onclick=()=>{if(a[i]||winner(a))return;a[i]=turn;b.textContent=turn;let w=winner(a);if(w){st.textContent=w+' wins! 🎉';if(w==='X')addScore(100)};else if(a.every(Boolean))st.textContent='Draw!';else{turn=turn==='X'?'O':'X';st.textContent=turn+"'s turn"}};grid.appendChild(b)});
+ function winner(a){for(const q of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(a[q[0]]&&a[q[0]]===a[q[1]]&&a[q[1]]===a[q[2]])return a[q[0]]}
+}
+function memory(){
+ title.textContent='🧠 Memory Match';box.innerHTML='<div id="memory" class="memory"></div><p>Moves: <b id="moves">0</b></p><button class="btn" onclick="memory()">Restart</button>';
+ let vals=['🍎','🚀','🎮','⭐','🍎','🚀','🎮','⭐'].sort(()=>Math.random()-.5),open=[],moves=0,m=$('memory');
+ vals.forEach(v=>{let b=document.createElement('button');b.textContent='❓';b.onclick=()=>{if(open.length>=2||b.dataset.done)return;b.textContent=v;open.push({b,v});if(open.length===2){moves++;$('moves').textContent=moves;if(open[0].v===open[1].v){open.forEach(o=>o.b.dataset.done=1);addScore(25);open=[]}else setTimeout(()=>{open.forEach(o=>o.b.textContent='❓');open=[]},600)}};m.appendChild(b)})
+}
+function reaction(){
+ title.textContent='⚡ Reaction Test';box.innerHTML='<div id="react" class="reaction">Tap to start</div><p>Reaction: <b id="rt">—</b></p>';
+ let r=$('react'),start=0,timer;
+ r.onclick=()=>{if(start){let ms=Math.round(performance.now()-start);$('rt').textContent=ms+' ms';addScore(Math.max(1,Math.round(10000/ms)));start=0;r.textContent='Tap to try again!';return}r.textContent='WAIT...';timer=setTimeout(()=>{start=performance.now();r.textContent='TAP NOW! ⚡'},1000+Math.random()*2200)}
+}
+function snake(){
+ title.textContent='🐍 Snake';box.innerHTML='<canvas id="snakeCanvas" width="360" height="360"></canvas><p>Score: <b id="ss">0</b></p><button class="btn" onclick="snake()">Restart</button><p class="muted">Arrow keys. On mobile, add swipe controls next.</p>';
+ let c=$('snakeCanvas'),ctx=c.getContext('2d'),n=18,cell=20,s=[{x:8,y:8}],d={x:1,y:0},food={x:13,y:10},score=0;
+ function draw(){ctx.clearRect(0,0,360,360);ctx.fillStyle='#a855f7';ctx.fillRect(food.x*cell,food.y*cell,cell-2,cell-2);ctx.fillStyle='#8b5cf6';s.forEach(p=>ctx.fillRect(p.x*cell,p.y*cell,cell-2,cell-2))}
+ function tick(){let h={x:s[0].x+d.x,y:s[0].y+d.y};if(h.x<0||h.y<0||h.x>=n||h.y>=n||s.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(snakeTimer);return}s.unshift(h);if(h.x===food.x&&h.y===food.y){score+=10;$('ss').textContent=score;addScore(10);food={x:Math.floor(Math.random()*n),y:Math.floor(Math.random()*n)}}else s.pop();draw()}
+ document.onkeydown=e=>{if(e.key==='ArrowUp'&&d.y!==1)d={x:0,y:-1};if(e.key==='ArrowDown'&&d.y!==-1)d={x:0,y:1};if(e.key==='ArrowLeft'&&d.x!==1)d={x:-1,y:0};if(e.key==='ArrowRight'&&d.x!==-1)d={x:1,y:0}};draw();snakeTimer=setInterval(tick,110)
+}
+function brick(){
+ title.textContent='🧱 Brick Breaker';box.innerHTML='<canvas id="brickCanvas" width="360" height="300"></canvas><p>Score: <b id="bs">0</b></p><button class="btn" onclick="brick()">Restart</button>';
+ let c=$('brickCanvas'),x=c.getContext('2d'),p={x:150,w:60},ball={x:180,y:250,dx:3,dy:-3},score=0,bricks=[];
+ for(let r=0;r<3;r++)for(let q=0;q<6;q++)bricks.push({x:q*60,y:25+r*25,on:1});
+ c.onpointermove=e=>{let z=c.getBoundingClientRect();p.x=Math.max(0,Math.min(300,e.clientX-z.left-30))};
+ function tick(){x.clearRect(0,0,360,300);x.fillStyle='#8b5cf6';x.fillRect(p.x,280,p.w,10);bricks.forEach(b=>{if(b.on){x.fillStyle='#a855f7';x.fillRect(b.x+2,b.y+2,56,20)}});x.beginPath();x.arc(ball.x,ball.y,7,0,Math.PI*2);x.fillStyle='#fff';x.fill();ball.x+=ball.dx;ball.y+=ball.dy;if(ball.x<7||ball.x>353)ball.dx*=-1;if(ball.y<7)ball.dy*=-1;if(ball.y>273&&ball.x>p.x&&ball.x<p.x+p.w)ball.dy=-Math.abs(ball.dy);if(ball.y>305){clearInterval(brickTimer);return}bricks.forEach(b=>{if(b.on&&ball.x>b.x&&ball.x<b.x+60&&ball.y>b.y&&ball.y<b.y+25){b.on=0;ball.dy*=-1;score+=10;$('bs').textContent=score;addScore(10)}})}
+ brickTimer=setInterval(tick,16)
+}
+function showLeaderboard(){alert('🏆 LEADERBOARD\\n\\n🥇 PlayerOne — 12,450\\n🥈 GamerX — 9,820\\n🥉 InvizzPlayer — 8,750')}
+</script>
+</body>
+</html>
